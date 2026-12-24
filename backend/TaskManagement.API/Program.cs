@@ -14,6 +14,22 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configure CORS for React frontend
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactFrontend", policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 // Configure JWT Settings
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("Jwt")
@@ -160,6 +176,8 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
+app.UseCors("ReactFrontend");
+
 app.UseAuthentication();
 app.UseAuthorization();
 
