@@ -1,53 +1,84 @@
 ﻿import { NavLink } from "react-router-dom";
 import {
-    LayoutDashboard, ListTodo, Bell,
-    Users, FolderKanban, CheckSquare
+    LayoutDashboard,
+    ListTodo,
+    Bell,
+    Users,
+    FolderKanban,
+    CheckSquare,
 } from "lucide-react";
-
-const links = [
-    { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-    { name: "My Tasks", path: "/tasks", icon: ListTodo },
-    { name: "Notifications", path: "/notifications", icon: Bell },
-];
-
-const adminLinks = [
-    { name: "Users", path: "/admin/users", icon: Users },
-    { name: "Categories", path: "/admin/categories", icon: FolderKanban },
-];
+import { useAuth } from "../../context/AuthContext";
 
 export default function Sidebar() {
+    const { user, isAdmin } = useAuth();
+
+    const mainLinks = [
+        { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+        { label: "My Tasks", path: "/tasks", icon: ListTodo },
+        { label: "Notifications", path: "/notifications", icon: Bell },
+    ];
+
+    const adminLinks = [
+        { label: "User Management", path: "/admin/users", icon: Users },
+        { label: "Categories", path: "/admin/categories", icon: FolderKanban },
+    ];
+
+    const initials = (user?.fullName || "User")
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("");
+
     return (
         <aside className="sidebar">
-            <div className="brand">
-                <div className="brand-icon"><CheckSquare size={22} /></div>
+            <div className="sidebar-brand">
+                <span className="sidebar-brand-icon"><CheckSquare size={23} /></span>
                 <span>TaskFlow</span>
             </div>
 
-            <div className="nav-label">WORKSPACE</div>
+            <div className="sidebar-section-label">WORKSPACE</div>
+
             <nav className="sidebar-nav">
-                {links.map(({ name, path, icon: Icon }) => (
-                    <NavLink key={path} to={path} className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}>
+                {mainLinks.map(({ label, path, icon: Icon }) => (
+                    <NavLink
+                        key={path}
+                        to={path}
+                        className={({ isActive }) =>
+                            `sidebar-link ${isActive ? "active" : ""}`
+                        }
+                    >
                         <Icon size={19} />
-                        <span>{name}</span>
+                        <span>{label}</span>
                     </NavLink>
                 ))}
             </nav>
 
-            <div className="nav-label admin-label">ADMINISTRATION</div>
-            <nav className="sidebar-nav">
-                {adminLinks.map(({ name, path, icon: Icon }) => (
-                    <NavLink key={path} to={path} className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}>
-                        <Icon size={19} />
-                        <span>{name}</span>
-                    </NavLink>
-                ))}
-            </nav>
+            {isAdmin && (
+                <>
+                    <div className="sidebar-section-label admin-label">ADMINISTRATION</div>
+                    <nav className="sidebar-nav">
+                        {adminLinks.map(({ label, path, icon: Icon }) => (
+                            <NavLink
+                                key={path}
+                                to={path}
+                                className={({ isActive }) =>
+                                    `sidebar-link ${isActive ? "active" : ""}`
+                                }
+                            >
+                                <Icon size={19} />
+                                <span>{label}</span>
+                            </NavLink>
+                        ))}
+                    </nav>
+                </>
+            )}
 
-            <div className="sidebar-bottom">
-                <div className="sidebar-user-avatar">A</div>
-                <div>
-                    <strong>My Workspace</strong>
-                    <small>Task Management</small>
+            <div className="sidebar-user">
+                <div className="sidebar-avatar">{initials || "U"}</div>
+                <div className="sidebar-user-info">
+                    <strong>{user?.fullName || "User"}</strong>
+                    <span>{isAdmin ? "Administrator" : "Regular User"}</span>
                 </div>
             </div>
         </aside>
